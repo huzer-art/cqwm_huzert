@@ -91,4 +91,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         return new PageResult(employees.getTotal(),employees.getResult());
     }
 
+    @Override
+    public void updateStatus(Integer status, Long id) {
+        /*employeeMapper.updatStatus(status,id);*/
+        Employee employee =Employee.builder()
+                .id(id).
+                status(status)
+                .build();
+        employeeMapper.updatStatus(employee);
+    }
+
 }
