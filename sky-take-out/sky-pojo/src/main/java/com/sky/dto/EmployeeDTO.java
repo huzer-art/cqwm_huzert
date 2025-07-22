@@ -7,8 +7,8 @@ import java.io.Serializable;
 
 @Data
 public class EmployeeDTO implements Serializable {
-    //@ApiModelProperty("用户id")
-    //private Long id;
+    @ApiModelProperty("用户id")
+    private Long id;
     @ApiModelProperty("用户名")
     private String username;
     @ApiModelProperty("姓名")

@@ -26,5 +26,10 @@ public interface EmployeeMapper {
     Page<Employee> pageQuery(EmployeePageQueryDTO employeePageQueryDTO);
 
 
-    void updatStatus(Employee employee);
+    //void updatStatus(Employee employee);
+
+    @Select("select * from employee where id = #{id}")
+    Employee getById(Long id);
+
+    void updateById(Employee employee);
 }

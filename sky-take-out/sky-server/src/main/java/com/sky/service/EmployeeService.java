@@ -8,6 +8,8 @@ import com.sky.result.PageResult;
 
 public interface EmployeeService {
 
+    
+
     /**
      * 员工登录
      * @param employeeLoginDTO
@@ -23,4 +25,8 @@ public interface EmployeeService {
     PageResult pageQuery(EmployeePageQueryDTO employeePageQueryDTO);
 
     void updateStatus(Integer status, Long id);
+
+    Employee getEmpById(Long id);
+
+    void updateById(EmployeeDTO employeeDTO);
 }

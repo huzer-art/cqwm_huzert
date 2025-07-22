@@ -85,7 +85,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public PageResult pageQuery(EmployeePageQueryDTO employeePageQueryDTO) {
-        PageHelper.startPage(employeePageQueryDTO.getPage(),employeePageQueryDTO.getPageSize(),"create_time desc");
+        PageHelper.startPage(employeePageQueryDTO.getPage(),employeePageQueryDTO.getPageSize(),"update_time desc");
         Page<Employee> employees=employeeMapper.pageQuery(employeePageQueryDTO);
 
         return new PageResult(employees.getTotal(),employees.getResult());
@@ -98,7 +98,24 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .id(id).
                 status(status)
                 .build();
-        employeeMapper.updatStatus(employee);
+        employeeMapper.updateById(employee);
+    }
+
+    @Override
+    public Employee getEmpById(Long id) {
+        Employee employee = employeeMapper.getById(id);
+        employee.setPassword("****");
+        return employee;
+    }
+
+    @Override
+    public void updateById(EmployeeDTO employeeDTO) {
+        Employee employee = new Employee();
+        BeanUtils.copyProperties(employeeDTO, employee);
+        System.out.println(employee.toString());
+        employee.setUpdateTime(LocalDateTime.now());
+        employee.setUpdateUser(BaseContext.getCurrentId());
+        employeeMapper.updateById(employee);
     }
 
 }

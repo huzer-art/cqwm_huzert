@@ -103,4 +103,19 @@ public class EmployeeController {
         return Result.success();
     }
 
+    @GetMapping("{id}")
+    @ApiOperation("查看员工信息")
+    public Result getEmpById(@PathVariable("id") Long id){
+        Employee employee=employeeService.getEmpById(id);
+        return Result.success(employee);
+    }
+
+    @PutMapping
+    @ApiOperation("修改员工数据")
+    public Result update(@RequestBody EmployeeDTO employeeDTO){
+        log.info("+++++++{}",employeeDTO);
+        employeeService.updateById(employeeDTO);
+        return Result.success();
+    }
+
 }

@@ -11,7 +11,7 @@
         </where>
     </select>
 
-    <update id="updatStatus" parameterType="com.sky.entity.Employee">
+    <update id="updateById" parameterType="com.sky.entity.Employee">
         update employee
         <set>
             <if test="name != null and name != ''">name = #{name},</if>
