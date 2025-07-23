@@ -1,0 +1,7 @@
+
+aliyun:
+  oss:
+    endpoint: https://oss-cn-hangzhou.aliyuncs.com
+    bucketName: web-tlias-hzt
+    region: cn-hangzhou
+    folder: cqwm_springboot/
