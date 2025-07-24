@@ -72,6 +72,7 @@ public class DishControcller {
      *
      */
     @GetMapping("/{id}")
+    @ApiOperation("查询单个菜品")
     public Result getDishById(@PathVariable Long id) {
         log.info("根据id查询：{}",id);
         DishVO dishVO= dishService.getDishById(id);
@@ -85,6 +86,7 @@ public class DishControcller {
      * 菜品停售、起售
      */
     @PostMapping("/status/{status}")
+    @ApiOperation("菜品停售、起售")
     public Result updateDish(@PathVariable Integer status,Long id) {
         dishService.updateStatus(status,id);
         return Result.success();
@@ -94,8 +96,22 @@ public class DishControcller {
      * 修改菜品信息
      */
     @PutMapping
+    @ApiOperation("修改菜品信息")
     public Result updateDish(@RequestBody DishDTO dishDTO) {
         dishService.update(dishDTO);
         return Result.success();
+    }
+
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    @GetMapping("/list")
+    @ApiOperation("根据分类id查询菜品")
+    public Result<List<Dish>> list(Long categoryId){
+        List<Dish> list = dishService.list(categoryId);
+        return Result.success(list);
     }
 }

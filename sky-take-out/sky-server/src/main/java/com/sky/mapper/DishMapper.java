@@ -45,4 +45,9 @@ public interface DishMapper {
     void updateStatus(Integer status, Long id);
 
     void update(DishDTO dishDTO);
+
+    List<Dish> list(Dish dish);
+
+    @Select("select * from dish where id=#{setmealId}")
+    List<Dish> getBySetmealId(Long setmealId);
 }
