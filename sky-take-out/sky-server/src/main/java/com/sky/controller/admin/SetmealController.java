@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Slf4j
-@Controller
+@RestController
 @RequestMapping("/admin/setmeal")
 @Api(tags = "套餐管理")
 public class SetmealController {
@@ -36,7 +36,7 @@ public class SetmealController {
         return Result.success();
     }
 
-    @GetMapping
+    @GetMapping("/page")
     @ApiOperation("套餐分页查询")
     public Result<PageResult> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO){
         PageResult pageResult= setmealService.pageQuery(setmealPageQueryDTO);
@@ -62,9 +62,9 @@ public class SetmealController {
 
     @PutMapping
     @ApiOperation("修改套餐")
-    public Result<SetmealDTO> updateSetmeal(@RequestBody SetmealDTO setmealDTO){
-        SetmealDTO setmealDTO1 = setmealService.updateSetmeal(setmealDTO);
-        return Result.success(setmealDTO1);
+    public Result updateSetmeal(@RequestBody SetmealDTO setmealDTO){
+        setmealService.updateSetmeal(setmealDTO);
+        return Result.success();
     }
 
     @PostMapping("/status/{status}")

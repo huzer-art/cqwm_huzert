@@ -29,7 +29,7 @@ public interface SetmealMapper {
     void addSetmeal(Setmeal setmeal);
 
 
-    SetmealVO getById(Long id);
+    Setmeal getById(Long id);
 
     @Delete("delete from setmeal where id = #{id}")
     void deleteById(Long id);

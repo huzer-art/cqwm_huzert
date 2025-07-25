@@ -69,7 +69,13 @@ public class SetmealServiceImpl implements SetmealService {
 
     @Override
     public SetmealVO getSetmeal(Long id) {
-        SetmealVO setmealVO= setmealMapper.getById(id);
+        Setmeal setmeal = setmealMapper.getById(id);
+        List<SetmealDish> setmealDishes = setmealdishMapper.getDishsBysetmealId(id);
+
+        SetmealVO setmealVO = new SetmealVO();
+        BeanUtils.copyProperties(setmeal, setmealVO);
+        setmealVO.setSetmealDishes(setmealDishes);
+
         return setmealVO;
     }
 
@@ -78,8 +84,8 @@ public class SetmealServiceImpl implements SetmealService {
     public void deleteById(List<Long> ids) {
         //判断是否有删除条件 status
         ids.forEach(id->{
-            SetmealVO setmealVO= setmealMapper.getById(id);
-            if(setmealVO.getStatus()== StatusConstant.ENABLE){
+            Setmeal setmeal= setmealMapper.getById(id);
+            if(setmeal.getStatus()== StatusConstant.ENABLE){
                 throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ON_SALE);
             }
         });
@@ -93,16 +99,21 @@ public class SetmealServiceImpl implements SetmealService {
     @Override
     @Transactional
     @AutoFill(value = OperationType.UPDATE)
-    public SetmealDTO updateSetmeal(SetmealDTO setmealDTO) {
+    public void updateSetmeal(SetmealDTO setmealDTO) {
         Setmeal setmeal = new Setmeal();
         BeanUtils.copyProperties(setmealDTO, setmeal);
         setmealMapper.updateById(setmeal);
         //删除原本的setmeal——dish数据
-        setmealdishMapper.deleteBySetmealId(setmealDTO.getId());
+        Long setmealId = setmeal.getId();
+        setmealdishMapper.deleteBySetmealId(setmealId);
+
+        List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        setmealDishes.forEach(setmealDish -> {
+            setmealDish.setSetmealId(setmealId);
+        });
         //重新添加dish
         setmealdishMapper.insertBatch(setmealDTO.getSetmealDishes());
 
-        return null;
     }
 
     @Override
