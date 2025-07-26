@@ -18,6 +18,7 @@ import com.sky.mapper.SetmealMapper;
 import com.sky.mapper.SetmealdishMapper;
 import com.sky.result.PageResult;
 import com.sky.service.SetmealService;
+import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -130,5 +131,26 @@ public class SetmealServiceImpl implements SetmealService {
             //throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ENABLE_FAILED);
         }
         setmealdishMapper.updateStatusById(id,status);
+    }
+
+    /**
+     * 条件查询
+     * @param setmeal
+     * @return
+     */
+    @Override
+    public List<Setmeal> list(Setmeal setmeal) {
+        List<Setmeal> list = setmealMapper.list(setmeal);
+        return list;
+    }
+
+    /**
+     * 根据id查询菜品选项
+     * @param id
+     * @return
+     */
+    @Override
+    public List<DishItemVO> getDishItemById(Long id) {
+        return setmealMapper.getDishItemBySetmealId(id);
     }
 }
