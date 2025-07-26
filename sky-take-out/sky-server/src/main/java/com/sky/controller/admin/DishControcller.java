@@ -12,6 +12,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +30,8 @@ public class DishControcller {
     private DishService dishService;
     /*@Autowired
     private DishPageQueryDTO dishPageQueryDTO;*/
+    @Autowired//修改菜品信息时同步修改缓存
+    private RedisTemplate redisTemplate;
 
     //新增菜品
     @ApiOperation("新增菜品")
@@ -37,6 +40,9 @@ public class DishControcller {
         log.info("新增菜品：{}",dishDTO);
 
         dishService.saveWithFlavor(dishDTO);
+        //清理缓存数据
+        String key = "dish_" + dishDTO.getCategoryId();
+        cleanCache(key);
 
         return Result.success();
     }
@@ -64,6 +70,8 @@ public class DishControcller {
         log.info("dishIds:{}",ids);
         dishService.dishDelete(ids);
 
+        //批量删除难处理，直接将所有dish_删除
+        cleanCache("*dish_*");
         return Result.success();
     }
 
@@ -89,6 +97,7 @@ public class DishControcller {
     @ApiOperation("菜品停售、起售")
     public Result updateDish(@PathVariable Integer status,Long id) {
         dishService.updateStatus(status,id);
+        cleanCache("*dish_*");
         return Result.success();
     }
 
@@ -99,6 +108,8 @@ public class DishControcller {
     @ApiOperation("修改菜品信息")
     public Result updateDish(@RequestBody DishDTO dishDTO) {
         dishService.update(dishDTO);
+        //修改菜品分类操作难处理，直接将所有dish_删除
+        cleanCache("*dish_*");
         return Result.success();
     }
 
@@ -113,5 +124,9 @@ public class DishControcller {
     public Result<List<Dish>> list(Long categoryId){
         List<Dish> list = dishService.list(categoryId);
         return Result.success(list);
+    }
+
+    private void cleanCache(String pattern){
+        redisTemplate.delete(redisTemplate.keys(pattern) );
     }
 }
