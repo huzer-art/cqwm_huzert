@@ -49,7 +49,7 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
             Long empId = Long.valueOf(claims.get(JwtClaimsConstant.EMP_ID).toString());
             log.info("当前员工id：", empId);
             //将jwt令牌中的用户id提取出来 放在线程中 供这次请求使用
-            BaseContext.setCurrentId(Long.valueOf(claims.get(JwtClaimsConstant.EMP_ID).toString()));
+            BaseContext.setCurrentId(empId);
             //3、通过，放行
             return true;
         } catch (Exception ex) {
