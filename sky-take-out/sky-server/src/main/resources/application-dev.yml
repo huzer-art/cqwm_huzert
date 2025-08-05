@@ -15,3 +15,10 @@ sky:
   wechat:
     appid: wx600a9371efd46364
     secret: 9e320ddf510120679c54ac3ea60ac6e3
+    mchid: 1
+    mchSerialNo: 1
+    privateKeyFilePath: 1
+    apiV3Key: 1
+    weCHatPayCertFilePath: 1
+    notifyUrl: 1
+    refundNotifyUrl: 1
