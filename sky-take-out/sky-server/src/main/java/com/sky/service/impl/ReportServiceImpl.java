@@ -1,10 +1,12 @@
 package com.sky.service.impl;
 
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.OrderReportVO;
+import com.sky.vo.SalesTop10ReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import io.swagger.models.auth.In;
@@ -19,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -146,7 +149,7 @@ public class ReportServiceImpl implements ReportService {
         //订单完成率
         double orderCompletionRate = 0.0;
         if (totalOrder != 0) {
-            orderCompletionRate= totalOrder.doubleValue() / validOrder;
+            orderCompletionRate= validOrder / totalOrder.doubleValue();
         }
 
         String validOrderCountList = StringUtils.join(validOrderList, ",");
@@ -164,5 +167,25 @@ public class ReportServiceImpl implements ReportService {
                 .build();
 
         return orderReportVO;
+    }
+
+    @Override
+    public SalesTop10ReportVO getSalesTop10Report(LocalDate begin, LocalDate end) {
+        LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
+        LocalDateTime endTime = LocalDateTime.of(end, LocalTime.MAX);
+
+        List<GoodsSalesDTO> goodsSalesDTOList= orderMapper.getSalesTop(beginTime,endTime);
+        List<String> dishNameList = goodsSalesDTOList.stream().map(GoodsSalesDTO::getName).collect(Collectors.toList());
+        List<Integer> dishNumberList = goodsSalesDTOList.stream().map(GoodsSalesDTO::getNumber).collect(Collectors.toList());
+
+        String nameJoin = StringUtils.join(dishNameList, ",");
+        String numberJoin = StringUtils.join(dishNumberList, ",");
+
+        SalesTop10ReportVO salesTop10ReportVO = SalesTop10ReportVO.builder()
+                .nameList(nameJoin)
+                .numberList(numberJoin)
+                .build();
+
+        return salesTop10ReportVO;
     }
 }
