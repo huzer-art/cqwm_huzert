@@ -2,9 +2,13 @@ package com.sky.service.impl;
 
 import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
+import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.TurnoverReportVO;
+import com.sky.vo.UserReportVO;
+import io.swagger.models.auth.In;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,7 +22,10 @@ import java.util.Map;
 
 @Service
 public class ReportServiceImpl implements ReportService {
-    private final OrderMapper orderMapper;
+    @Autowired
+    private  OrderMapper orderMapper;
+    @Autowired
+    private UserMapper userMapper;
 
     public ReportServiceImpl(OrderMapper orderMapper) {
         this.orderMapper = orderMapper;
@@ -61,5 +68,47 @@ public class ReportServiceImpl implements ReportService {
                         .build();
 
         return turnoverReportVO;
+    }
+
+    @Override
+    public UserReportVO getUserStatistics(LocalDate begin, LocalDate end) {
+        List<LocalDate> dateList = new ArrayList<>();
+        //日期计算
+        dateList.add(begin);
+        while(!begin.equals(end)) {
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+        //总用户数量和新用户数量
+        List<Integer> totalUserList = new ArrayList<>();
+        List<Integer> newUserList = new ArrayList<>();
+
+        for (LocalDate date : dateList) {
+            //查询date对应营业额,已完成
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);//一天的开始
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);//一天的最后
+
+            //封装条件
+            Map map = new HashMap();
+            map.put("end", endTime);
+            Integer newUserAmount= userMapper.getByCreateTime(map);
+            map.put("begin", beginTime);
+            Integer totalUserAmount= userMapper.getByCreateTime(map);
+
+            totalUserList.add(totalUserAmount);
+            newUserList.add(newUserAmount);
+        }
+
+        String datejoin = StringUtils.join(dateList, ",");
+        String newUserjoin = StringUtils.join(newUserList, ",");
+        String totalUserjoin = StringUtils.join(totalUserList, ",");
+
+        UserReportVO userReportVO = UserReportVO.builder()
+                .dateList(datejoin)
+                .newUserList(newUserjoin)
+                .totalUserList(totalUserjoin)
+                .build();
+
+        return userReportVO;
     }
 }
