@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 
 @Slf4j
@@ -80,5 +81,15 @@ public class ReportController {
             @DateTimeFormat(pattern = "yyyy-MM-dd")LocalDate end) {
         log.info("菜品销量排行");
         return Result.success(reportService.getSalesTop10Report(begin,end));
+    }
+
+    /**
+     * 导出营业数据报表
+     * @param response
+     */
+    @GetMapping("/export")
+    @ApiOperation("导出营业报表")
+    public void exportReport(HttpServletResponse response) {
+        reportService.exportBusinexxData(response);
     }
 }

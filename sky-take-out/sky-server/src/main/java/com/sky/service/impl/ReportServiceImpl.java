@@ -5,15 +5,20 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
-import com.sky.vo.OrderReportVO;
-import com.sky.vo.SalesTop10ReportVO;
-import com.sky.vo.TurnoverReportVO;
-import com.sky.vo.UserReportVO;
+import com.sky.service.WorkspaceService;
+import com.sky.vo.*;
 import io.swagger.models.auth.In;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -30,6 +35,8 @@ public class ReportServiceImpl implements ReportService {
     private  OrderMapper orderMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private WorkspaceService workspaceService;
 
     public ReportServiceImpl(OrderMapper orderMapper) {
         this.orderMapper = orderMapper;
@@ -187,5 +194,77 @@ public class ReportServiceImpl implements ReportService {
                 .build();
 
         return salesTop10ReportVO;
+    }
+
+    /**
+     * 导出营业数据报表
+     * @param response
+     */
+    @Override
+    public void exportBusinexxData(HttpServletResponse response)  {
+        //查询数据库，获取营业数据
+        LocalDate dayBegin = LocalDate.now().minusDays(30);
+        LocalDate dayEnd = LocalDate.now().minusDays(1);
+
+        //格式转换
+        LocalDateTime dateBegin = LocalDateTime.of(dayBegin, LocalTime.MIN);
+        LocalDateTime dataEnd = LocalDateTime.of(dayEnd, LocalTime.MAX);
+
+        //查询概览数据
+        BusinessDataVO businessDataVO = workspaceService.getBusinessData(dateBegin, dataEnd);
+        //通过POI将数据写入到Excle文件
+        InputStream XSSinputStream = this.getClass().getClassLoader().getResourceAsStream("template/运营数据报表模板.xlsx");
+
+        try {
+            //基于POI创建新的Excle文件
+            XSSFWorkbook excle = new XSSFWorkbook(XSSinputStream);
+            /**
+            *填充数据
+            */
+            //获取标签页
+            XSSFSheet sheet = excle.getSheet("sheet1");
+            //填充时间
+            sheet.getRow(1).getCell(1).setCellValue("时间："+dayBegin+"至"+dayEnd);
+            //填充概览数据4行
+            XSSFRow row = sheet.getRow(3);
+            row.getCell(2).setCellValue(businessDataVO.getTurnover());
+            row.getCell(4).setCellValue(businessDataVO.getOrderCompletionRate());
+            row.getCell(6).setCellValue(businessDataVO.getNewUsers());
+            //填充概览数据5行
+            row=sheet.getRow(4);
+            row.getCell(2).setCellValue(businessDataVO.getValidOrderCount());
+            row.getCell(4).setCellValue(businessDataVO.getUnitPrice());
+
+            /**
+             * 填充明细数据
+             */
+            for (int i = 0; i < 30; i++) {
+                LocalDate date = dayBegin.plusDays(i);
+                //查询某一天
+                BusinessDataVO businessDataVO1 = workspaceService.getBusinessData(LocalDateTime.of(date, LocalTime.MIN), LocalDateTime.of(date, LocalTime.MAX));
+                //获取某一行
+                XSSFRow row1 = sheet.getRow(7 + i);
+                row1.getCell(1).setCellValue(date.toString());
+                row1.getCell(2).setCellValue(businessDataVO1.getTurnover());
+                row1.getCell(3).setCellValue(businessDataVO1.getValidOrderCount());
+                row1.getCell(4).setCellValue(businessDataVO1.getOrderCompletionRate());
+                row1.getCell(5).setCellValue(businessDataVO1.getUnitPrice());
+                row1.getCell(6).setCellValue(businessDataVO1.getNewUsers());
+            }
+
+            //通过输出流将Excle文件下载到客户端
+            ServletOutputStream outputStream = response.getOutputStream();
+            excle.write(outputStream);
+
+            //关闭资源
+            outputStream.close();
+            excle.close();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        //输出流将Excle问价下载到客户端浏览器
+
     }
 }
