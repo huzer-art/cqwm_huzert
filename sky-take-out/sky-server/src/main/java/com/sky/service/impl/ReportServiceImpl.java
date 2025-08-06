@@ -4,6 +4,7 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import io.swagger.models.auth.In;
@@ -110,5 +111,58 @@ public class ReportServiceImpl implements ReportService {
                 .build();
 
         return userReportVO;
+    }
+
+    @Override
+    public OrderReportVO getOrderStatistics(LocalDate begin, LocalDate end) {
+        List<LocalDate> dateList = new ArrayList<>();
+        //日期计算
+        dateList.add(begin);
+        while(!begin.equals(end)) {
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+
+        //订单总数 有效订单数
+        List<Integer> totalOrderList = new ArrayList<>();
+        List<Integer> validOrderList = new ArrayList<>();
+
+        for (LocalDate date : dateList) {
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+
+            Map map = new HashMap();
+            map.put("begin", beginTime);
+            map.put("end", endTime);
+            Integer orderCount = orderMapper.countBymap(map);
+            map.put("status", Orders.COMPLETED);
+            Integer validOrderCount = orderMapper.countBymap(map);
+            totalOrderList.add(orderCount);
+            validOrderList.add(validOrderCount);
+        }
+        //总数计算
+        Integer totalOrder = totalOrderList.stream().reduce(Integer::sum).get();
+        Integer validOrder = validOrderList.stream().reduce(Integer::sum).get();
+        //订单完成率
+        double orderCompletionRate = 0.0;
+        if (totalOrder != 0) {
+            orderCompletionRate= totalOrder.doubleValue() / validOrder;
+        }
+
+        String validOrderCountList = StringUtils.join(validOrderList, ",");
+        String totalOrderCountList = StringUtils.join(totalOrderList, ",");
+        String datejoin = StringUtils.join(dateList, ",");
+
+
+        OrderReportVO orderReportVO = OrderReportVO.builder()
+                .orderCompletionRate(orderCompletionRate)
+                .validOrderCount(validOrder)
+                .totalOrderCount(totalOrder)
+                .orderCountList(validOrderCountList)
+                .validOrderCountList(totalOrderCountList)
+                .dateList(datejoin)
+                .build();
+
+        return orderReportVO;
     }
 }

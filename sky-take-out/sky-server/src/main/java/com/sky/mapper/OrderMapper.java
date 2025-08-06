@@ -69,4 +69,6 @@ public interface OrderMapper {
      * @return
      */
     Double sumByMap(Map map);
+
+    Integer countBymap(Map map);
 }
