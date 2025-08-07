@@ -74,7 +74,6 @@ public class EmployeeController {
     @ApiOperation("员工退出")
     public Result<String> logout() {return Result.success();}
 
-
     @PostMapping
     @ApiOperation("新增员工")
     public Result save(@RequestBody EmployeeDTO employeeDTO){
@@ -90,13 +89,11 @@ public class EmployeeController {
 
         PageResult pageResult=employeeService.pageQuery(employeePageQueryDTO);
 
-        //TODO 记得
         return Result.success(pageResult);
     }
 
     @PostMapping("/status/{status}")
     @ApiOperation("启用禁用员工账号")
-
     public Result updateStatus(@PathVariable("status") Integer status,Long id){
         log.info("启用禁用参数：{} {}",status,id);
         employeeService.updateStatus(status,id);

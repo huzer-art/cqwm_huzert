@@ -53,25 +53,4 @@ public class AliossUtils {
         System.out.println(url);
         return url;
     }
-
-// Endpoint以华东1（杭州）为例，其它Region请按实际情况填写。
-
-    /*@Value("${aliyun.oss.endpoint}")
-    private String endpoint;// = "https://oss-cn-hangzhou.aliyuncs.com";
-    // 从环境变量中获取访问凭证。运行本代码示例之前，请确保已设置环境变量OSS_ACCESS_KEY_ID和OSS_ACCESS_KEY_SECRET。
-    private EnvironmentVariableCredentialsProvider credentialsProvider = CredentialsProviderFactory.newEnvironmentVariableCredentialsProvider();
-    // 填写Bucket名称，例如examplebucket。
-
-    @Value("${aliyun.oss.bucketName}")
-    private String bucketName;// = "web-tlias-hzt";
-    // 填写Object完整路径，完整路径中不能包含Bucket名称，例如exampledir/exampleobject.txt。
-    //String objectName = "1.png";
-    // 填写本地文件的完整路径，例如D:\\localpath\\examplefile.txt。
-    // 如果未指定本地路径，则默认从示例程序所属项目对应本地路径中上传文件流。
-    //String filePath= "C:\\Users\\huzer\\Pictures\\Camera Roll\\屏幕截图 2024-07-13 163429.png";
-    // 填写Bucket所在地域。以华东1（杭州）为例，Region填写为cn-hangzhou。
-
-    @Value("${aliyun.oss.region}")
-    private String region ;//= "cn-hangzhou";
-*/
 }

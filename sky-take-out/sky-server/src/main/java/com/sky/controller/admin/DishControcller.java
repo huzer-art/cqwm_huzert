@@ -28,8 +28,6 @@ public class DishControcller {
 
     @Autowired
     private DishService dishService;
-    /*@Autowired
-    private DishPageQueryDTO dishPageQueryDTO;*/
     @Autowired//修改菜品信息时同步修改缓存
     private RedisTemplate redisTemplate;
 
